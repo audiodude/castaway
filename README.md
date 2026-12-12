@@ -8,7 +8,7 @@ Open `index.html` in a browser. It's a single file with no build step and no dep
 
 ## Deploy
 
-Hosted on GitHub Pages from the root of `main` at https://castaway.audiodude.xyz/. Pushing to `main` deploys. DNS is a Cloudflare CNAME (DNS only, not proxied) pointing `castaway` to `audiodude.github.io`.
+Hosted on GitHub Pages from the root of the `release` branch at https://castaway.audiodude.xyz/. To deploy, merge `main` into `release` and push (`git checkout release && git merge main && git push`). Pushes to `main` don't deploy. DNS is a Cloudflare CNAME (DNS only, not proxied) pointing `castaway` to `audiodude.github.io`.
 
 ## How it plays
 
