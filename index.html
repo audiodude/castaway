@@ -70,6 +70,66 @@
   @keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
   .pop { animation: pop .6s ease-out; }
   @keyframes pop { 0% { transform: scale(.95); } 50% { transform: scale(1.03); } 100% { transform: scale(1); } }
+  .float.bad { color: var(--bad); font-size: 13px; }
+
+  /* ---- Scene ---- */
+  #sceneWrap { max-width: 1200px; margin: 0 auto; padding: 16px 20px 0; }
+  #scene { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 280; max-height: 40vh; border-radius: 12px; background: #2f9bb3; box-shadow: 0 2px 10px rgba(0,0,0,.18); user-select: none; }
+  #scene.ready #sun, #scene.ready #stormClouds { transition: transform 1.2s ease-in-out, opacity 1.2s; }
+  #scene.ready #dusk, #scene.ready #night, #scene.ready #tint { transition: opacity 1.2s; }
+  #tint, #prop-campfire, .fog, #hero { pointer-events: none; }
+  .wave { fill: none; stroke: #fff; stroke-width: 1.5; opacity: .3; animation: drift 6s linear infinite; }
+  .wave.w2 { animation-duration: 9s; opacity: .2; }
+  .wave.w3 { animation-duration: 7s; opacity: .25; }
+  @keyframes drift { to { transform: translateX(-100px); } }
+  .foam { animation: foam 3s linear infinite; }
+  @keyframes foam { to { stroke-dashoffset: -48; } }
+  #rain { opacity: 0; transition: opacity 1s; }
+  #scene.rainy #rain { opacity: .6; }
+  #rain line { stroke: #a9bccf; stroke-width: 1.2; stroke-dasharray: 6 8; animation: rain .35s linear infinite; }
+  @keyframes rain { to { stroke-dashoffset: -14; } }
+  #bolt { opacity: 0; }
+  #scene.near #bolt { animation: flash 4s infinite; }
+  @keyframes flash { 0%, 88%, 92%, 96%, 100% { opacity: 0; } 90%, 94% { opacity: 1; } }
+  .sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 4.5s ease-in-out infinite alternate; }
+  .sway:nth-child(2) { animation-delay: -1.5s; }
+  .sway:nth-child(3) { animation-delay: -3s; }
+  @keyframes sway { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
+  .fish { transform-box: fill-box; transform-origin: center; animation: swim 7s ease-in-out infinite; }
+  .fish.f2 { animation-duration: 9s; animation-delay: -3s; }
+  @keyframes swim { 0% { transform: translateX(0); } 45% { transform: translateX(34px); } 50% { transform: translateX(34px) scaleX(-1); } 95% { transform: translateX(0) scaleX(-1); } 100% { transform: translateX(0); } }
+  .fog { transition: opacity 1.4s; }
+  .fog.gone { opacity: 0; }
+  .fog text { font-size: 20px; text-anchor: middle; }
+  .spot { cursor: pointer; transform-box: fill-box; transform-origin: 50% 100%; }
+  .ring { fill: rgba(255,255,255,.2); stroke: #fff; stroke-width: 1.5; stroke-dasharray: 4 3; opacity: 0; transition: opacity .15s; }
+  .spot:hover .ring, .spot.active .ring { opacity: 1; }
+  .locked .spot { cursor: not-allowed; }
+  .locked .spot:hover .ring { opacity: 0; }
+  .pluck { animation: pluck .35s ease-out; }
+  @keyframes pluck { 40% { transform: translateY(-4px) scale(1.06); } }
+  .prop { opacity: 0; transition: opacity .8s; }
+  .prop.on { opacity: 1; }
+  .flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker .18s ease-in-out infinite alternate; }
+  .flame.f2 { animation-duration: .23s; }
+  @keyframes flicker { from { transform: scale(.9, .85); } to { transform: scale(1.05, 1.1); } }
+  .glow { opacity: .3; transition: opacity 1.2s; }
+  #scene.dark .glow { opacity: 1; }
+  .part { opacity: 0; transform: translateY(-16px); transition: opacity .5s, transform .55s cubic-bezier(.3, 1.7, .5, 1); }
+  .part.built { opacity: 1; transform: none; }
+  #rider { opacity: 0; }
+  #raftBoat.sail { transform-box: fill-box; transform-origin: center; animation: sail 3.6s ease-in forwards; }
+  #raftBoat.sail #raftGhost { opacity: 0; }
+  #raftBoat.sail #rider { opacity: 1; }
+  @keyframes sail { 0% { transform: none; } 15% { transform: translateY(3px) rotate(-2deg); } 100% { transform: translate(280px, -128px) scale(.2); opacity: 0; } }
+  #hero.aboard { opacity: 0; }
+  #hero.walking #heroBody { animation: bob .16s ease-in-out infinite alternate; }
+  #hero.working #heroBody { animation: bob .3s ease-in-out infinite alternate; }
+  .arm { transform-box: fill-box; transform-origin: 0 0; }
+  #hero.working .arm { animation: chop .3s ease-in-out infinite alternate; }
+  @keyframes bob { to { transform: translateY(-2px); } }
+  @keyframes chop { from { transform: rotate(-80deg); } to { transform: rotate(20deg); } }
+  @media (prefers-reduced-motion: reduce) { #scene, #scene * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
@@ -84,6 +144,137 @@
   </div>
   <div id="action"><div id="actionFill"></div><div id="actionLabel"></div></div>
 </header>
+<div id="sceneWrap">
+<svg id="scene" viewBox="0 0 1000 280" preserveAspectRatio="xMidYMid slice" aria-label="The island">
+  <defs>
+    <linearGradient id="gDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5dbde0"/><stop offset="1" stop-color="#d4f0ee"/></linearGradient>
+    <linearGradient id="gDusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34407a"/><stop offset=".6" stop-color="#d9735c"/><stop offset="1" stop-color="#f7c47a"/></linearGradient>
+    <linearGradient id="gNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050d1c"/><stop offset="1" stop-color="#1c3150"/></linearGradient>
+    <linearGradient id="gSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3aa3b8"/><stop offset="1" stop-color="#155c78"/></linearGradient>
+    <linearGradient id="gSand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e2a8"/><stop offset="1" stop-color="#e2bd78"/></linearGradient>
+    <linearGradient id="gCliff" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ad977f"/><stop offset=".55" stop-color="#8c7762"/><stop offset="1" stop-color="#6b5948"/></linearGradient>
+    <radialGradient id="gGlow"><stop offset="0" stop-color="#ffb347" stop-opacity=".85"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+    <filter id="blur" x="-30%" y="-40%" width="160%" height="180%"><feGaussianBlur stdDeviation="8"/></filter>
+  </defs>
+
+  <!-- Sky: day, dusk (fades in as energy drains), night -->
+  <rect width="1000" height="110" fill="url(#gDay)"/>
+  <rect id="dusk" width="1000" height="110" fill="url(#gDusk)" opacity="0"/>
+  <g id="sun"><circle r="30" fill="#fff3c4" opacity=".4"/><circle r="17" fill="#ffd166"/></g>
+  <g id="night" opacity="0">
+    <rect width="1000" height="110" fill="url(#gNight)"/>
+    <g id="stars" fill="#fff"></g>
+    <circle cx="170" cy="36" r="12" fill="#f4f1de"/><circle cx="176" cy="32" r="11" fill="#0b182c"/>
+  </g>
+
+  <!-- Storm: creeps in from the right as the days pass -->
+  <g id="stormClouds">
+    <g id="rain"></g>
+    <path id="bolt" d="M872,58 L860,84 L870,84 L855,108 L884,76 L873,76 L884,58Z" fill="#fff6b0"/>
+    <g fill="#566173"><ellipse cx="760" cy="54" rx="50" ry="18"/><ellipse cx="820" cy="44" rx="70" ry="28"/><ellipse cx="890" cy="34" rx="64" ry="30"/><ellipse cx="960" cy="46" rx="80" ry="30"/></g>
+    <ellipse cx="870" cy="64" rx="140" ry="14" fill="#3e4757"/>
+  </g>
+
+  <!-- Sea -->
+  <rect y="100" width="1000" height="180" fill="url(#gSea)"/>
+  <path id="wave1" class="wave"/>
+  <path id="wave2" class="wave w2"/>
+  <ellipse cx="440" cy="200" rx="402" ry="60" fill="#62c6c4" opacity=".55"/>
+  <ellipse class="foam" cx="440" cy="200" rx="386" ry="52" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="14 10" opacity=".55"/>
+
+  <g id="zone-reef">
+    <ellipse cx="905" cy="238" rx="88" ry="24" fill="#62c6c4" opacity=".55"/>
+    <g class="spot" data-gather="fish"><title>Raw fish</title>
+      <ellipse class="ring" cx="905" cy="238" rx="74" ry="20"/>
+      <path d="M856,252 q-3,-14 3,-24 M858,240 q9,-5 11,-14 M858,246 q-10,-3 -13,-11" stroke="#ff8fa3" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+      <path d="M932,254 q-2,-12 4,-20 M934,244 q8,-3 10,-11" stroke="#ffb26b" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+      <path d="M958,252 q-15,-18 0,-30 q15,12 0,30Z" fill="#b38cd9"/>
+      <g class="fish"><path d="M886,232 q8,-6 16,0 q-8,6 -16,0Z M886,232 l-6,-4 v8Z" fill="#ffb703"/></g>
+      <g class="fish f2"><path d="M904,246 q6,-4.5 12,0 q-6,4.5 -12,0Z M904,246 l-5,-3 v6Z" fill="#fb8500"/></g>
+    </g>
+  </g>
+
+  <!-- Island -->
+  <path d="M70,205 C90,172 200,158 330,154 C480,150 650,152 760,170 C805,178 818,205 792,220 C700,242 520,246 330,242 C200,240 90,232 70,205Z" fill="url(#gSand)"/>
+  <path d="M138,184 C205,160 330,151 470,151 C545,151 592,156 612,166 C560,183 420,190 300,192 C220,193 165,191 138,184Z" fill="#86b965"/>
+
+  <g id="zone-cliffs">
+    <path d="M585,186 L603,128 L632,104 L652,108 L682,60 L708,68 L726,90 L748,95 L768,140 L798,186Z" fill="url(#gCliff)"/>
+    <path d="M602,154 L652,149 L702,155 L770,150 M614,128 L662,123 L704,129 L750,125 M650,104 L700,98" stroke="#6b5948" stroke-width="2" fill="none" opacity=".45"/>
+    <path d="M676,68 L682,60 L708,68 L703,72 L690,66Z" fill="#7fb069"/>
+    <g class="spot" data-gather="flint"><title>Flint</title><ellipse class="ring" cx="651" cy="166" rx="22" ry="16"/><path d="M640,176 L646,156 L653,176Z M650,176 L658,150 L665,176Z" fill="#86b2d6" stroke="#4d7395"/></g>
+    <g class="spot" data-gather="clay"><title>Clay</title><ellipse class="ring" cx="728" cy="178" rx="24" ry="11"/><path d="M708,185 Q716,169 731,171 Q747,173 750,185Z" fill="#b5653a"/><path d="M717,178 Q727,173 737,176" stroke="#8f4a28" fill="none" stroke-width="1.5"/></g>
+  </g>
+
+  <g id="zone-forest">
+    <g class="spot" data-gather="log"><title>Logs</title><ellipse class="ring" cx="465" cy="180" rx="125" ry="14"/><g id="trees"></g></g>
+  </g>
+
+  <g id="zone-jungle">
+    <g class="spot" data-gather="coconut"><title>Coconut</title><ellipse class="ring" cx="236" cy="136" rx="76" ry="22"/><g id="palms"></g></g>
+    <g class="spot" data-gather="fiber"><title>Fiber</title><ellipse class="ring" cx="208" cy="204" rx="34" ry="10"/>
+      <path d="M190,208 l-6,-12 M190,208 l-1,-14 M190,208 l4,-13 M190,208 l8,-9 M214,210 l-6,-11 M214,210 l0,-14 M214,210 l5,-12 M228,207 l-5,-10 M228,207 l1,-12 M228,207 l6,-9" stroke="#9cc069" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <g id="zone-beach">
+    <g class="spot" data-gather="driftwood"><title>Driftwood</title><ellipse class="ring" cx="262" cy="222" rx="30" ry="10"/><path d="M240,224 Q262,217 286,222" stroke="#a39178" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M270,220 l8,-9" stroke="#a39178" stroke-width="3" stroke-linecap="round"/></g>
+    <g class="spot" data-gather="stone"><title>Stone</title><ellipse class="ring" cx="340" cy="226" rx="22" ry="10"/><ellipse cx="334" cy="227" rx="10" ry="6" fill="#8e9aa6"/><ellipse cx="347" cy="229" rx="7" ry="5" fill="#a7b2bc"/><ellipse cx="340" cy="221" rx="6" ry="4" fill="#7b8794"/></g>
+    <g class="spot" data-gather="shell"><title>Shell</title><ellipse class="ring" cx="420" cy="230" rx="20" ry="9"/><path d="M410,232 a8,8 0 0 1 16,0Z" fill="#f4a6a6"/><path d="M418,232 l0,-7 M418,232 l-5,-5 M418,232 l5,-5" stroke="#d97c7c" stroke-width="1"/><circle cx="431" cy="233" r="3.5" fill="#f6d1b1" stroke="#d9a07a"/></g>
+  </g>
+
+  <!-- Camp: shelter plus tools as you craft them -->
+  <g id="camp">
+    <path d="M94,214 L118,180 L144,214Z" fill="#8fae62"/>
+    <path d="M118,180 L105,214 M118,180 L118,214 M118,180 L131,214" stroke="#6b8a45" stroke-width="1.5"/>
+    <g id="prop-pickaxe" class="prop"><path d="M84,218 L92,198" stroke="#8b6a45" stroke-width="2.4" stroke-linecap="round"/><path d="M83,201 Q92,193 101,199" stroke="#7d8793" stroke-width="2.8" fill="none" stroke-linecap="round"/></g>
+    <g id="prop-axe" class="prop"><path d="M148,218 L154,200" stroke="#8b6a45" stroke-width="2.4" stroke-linecap="round"/><path d="M152,203 l7,-4 l1,7Z" fill="#9aa5b1"/></g>
+    <g id="prop-basket" class="prop"><path d="M196,214 L212,214 L209,225 L199,225Z" fill="#c9a66b" stroke="#9c7a45"/><path d="M197,218 H211 M198,221.5 H210" stroke="#9c7a45"/></g>
+  </g>
+
+  <!-- Raft: dashed blueprint, parts drop in as you build them -->
+  <g id="raftBoat">
+    <g id="raftGhost" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 3" opacity=".6">
+      <rect x="630" y="238" width="120" height="14" rx="4"/><path d="M690,238 V170 M693,174 Q728,196 693,222"/>
+    </g>
+    <g id="raft-hull" class="part">
+      <rect x="628" y="238" width="124" height="7" rx="3.5" fill="#8b6a45"/>
+      <rect x="632" y="245" width="118" height="7" rx="3.5" fill="#76573a"/>
+      <path d="M648,237 v16 M690,237 v16 M732,237 v16" stroke="#e0c98f" stroke-width="2"/>
+    </g>
+    <g id="raft-sail" class="part">
+      <path d="M690,238 V168" stroke="#6b4a2b" stroke-width="3"/>
+      <path d="M693,172 Q732,196 693,222Z" fill="#f2e8cf" stroke="#cdbb95"/>
+      <path d="M690,168 l14,4 l-14,4Z" fill="#e07a2e"/>
+    </g>
+    <g id="raft-water" class="part" fill="#b5653a">
+      <path d="M638,238 q-4,-6 0,-11 h6 q4,5 0,11Z"/><path d="M648,238 q-4,-6 0,-11 h6 q4,5 0,11Z"/><path d="M658,238 q-4,-6 0,-11 h6 q4,5 0,11Z"/>
+    </g>
+    <g id="raft-provisions" class="part">
+      <rect x="708" y="225" width="15" height="13" fill="#c49a63" stroke="#8b6a45"/><path d="M708,231.5 h15" stroke="#8b6a45"/>
+      <circle cx="731" cy="234" r="4" fill="#6b4a2b"/><circle cx="739" cy="235" r="4" fill="#5c3d24"/>
+    </g>
+    <g id="rider" transform="translate(674,238)"></g>
+    <rect x="620" y="250" width="140" height="9" fill="#2f97b0" opacity=".55"/>
+  </g>
+  <path id="wave3" class="wave w3"/>
+
+  <!-- Mist over zones you can't reach yet -->
+  <g id="fog-forest" class="fog"><g filter="url(#blur)" fill="#eef3f4" opacity=".95"><ellipse cx="465" cy="142" rx="135" ry="46"/><ellipse cx="400" cy="168" rx="70" ry="24"/><ellipse cx="530" cy="166" rx="74" ry="26"/></g><text x="465" y="150">🔒</text></g>
+  <g id="fog-cliffs" class="fog"><g filter="url(#blur)" fill="#eef3f4" opacity=".95"><ellipse cx="690" cy="122" rx="112" ry="66"/><ellipse cx="690" cy="174" rx="100" ry="20"/></g><text x="690" y="130">🔒</text></g>
+  <g id="fog-reef" class="fog"><g filter="url(#blur)" fill="#eef3f4" opacity=".95"><ellipse cx="905" cy="238" rx="92" ry="30"/></g><text x="905" y="246">🔒</text></g>
+
+  <rect id="tint" width="1000" height="280" fill="#0a1830" opacity="0"/>
+  <g id="prop-campfire" class="prop">
+    <circle class="glow" cx="170" cy="210" r="46" fill="url(#gGlow)"/>
+    <g fill="#7b8794"><ellipse cx="157" cy="218" rx="4" ry="2.6"/><ellipse cx="164" cy="221" rx="4" ry="2.6"/><ellipse cx="172" cy="222" rx="4" ry="2.6"/><ellipse cx="180" cy="220" rx="4" ry="2.6"/><ellipse cx="185" cy="216" rx="4" ry="2.6"/></g>
+    <path d="M160,219 L180,213 M160,213 L180,219" stroke="#5c3d24" stroke-width="4" stroke-linecap="round"/>
+    <path class="flame" d="M170,216 C161,208 165,199 170,190 C175,199 179,208 170,216Z" fill="#ff8c42"/>
+    <path class="flame f2" d="M170,216 C165,210 167,204 170,198 C173,204 175,210 170,216Z" fill="#ffd166"/>
+  </g>
+  <g id="hero"><g id="heroFlip"><g id="heroBody"></g></g></g>
+</svg>
+</div>
 <main>
   <section><h2>Island</h2><div id="zones"></div></section>
   <section><h2>Crafting</h2><div id="craft"></div></section>
@@ -191,6 +382,8 @@ let state = load();
 let busy = null;          // resource currently being gathered (not saved)
 let lastReady = null;     // recipe/part ids craftable at the previous render
 let lastOpen = null;      // zone ids open at the previous render
+let heroAt = 'camp';      // scene spot the castaway is heading for
+let celebrating = false;  // raft is sailing off; hold the win screen
 
 const $ = (s) => document.querySelector(s);
 const label = (id) => `${ITEMS[id].icon} ${ITEMS[id].name}`;
@@ -198,6 +391,7 @@ const has = (needs) => Object.entries(needs).every(([id, n]) => (state.inv[id] |
 const zoneOpen = (zid) => !ZONES[zid].needs || state.tools[ZONES[zid].needs];
 const recipeKnown = (r) => Object.keys(r.needs).every((id) => state.seen[id]);
 const canCraft = (r) => has(r.needs) && (!r.station || state.tools[r.station]);
+const zoneOf = (res) => Object.keys(ZONES).find((z) => ZONES[z].gather.includes(res));
 
 function log(msg) {
   state.log.unshift(msg);
@@ -235,11 +429,18 @@ function commit() {
 }
 
 // ---- Actions ----
-function gather(res) {
+function gather(res, spot) {
   if (busy || state.phase !== 'play' || state.energy <= 0) return;
+  const zid = zoneOf(res);
+  if (!zoneOpen(zid)) {
+    const tool = ZONES[zid].needs;
+    const known = recipeKnown(RECIPES.find((r) => r.id === tool));
+    return floatText(spot, known ? `🔒 Needs a ${ITEMS[tool].name.toLowerCase()}` : '🔒 Not yet', 'bad');
+  }
   const { ms, yld } = gatherStats(res);
   const game = state;
   busy = res;
+  heroAt = res;
   render();
   startBar(ms, `Gathering ${ITEMS[res].name.toLowerCase()}…`);
   setTimeout(() => {
@@ -251,7 +452,8 @@ function gather(res) {
     add(res, yld);
     if (state.energy === 0) nightfall();
     commit();
-    floatText(document.getElementById(`g-${res}`), `+${yld} ${ITEMS[res].icon}`);
+    replay(document.querySelector(`.spot[data-gather="${res}"]`), 'pluck');
+    floatText(spot || document.getElementById(`g-${res}`), `+${yld} ${ITEMS[res].icon}`);
   }, ms);
 }
 
@@ -260,6 +462,7 @@ function craft(id, btn) {
   if (state.phase !== 'play') return;
   if (!canCraft(r)) return shake(btn);
   spend(r.needs);
+  heroAt = 'camp';
   state.stats.crafts++;
   if (r.tool) {
     state.tools[id] = true;
@@ -278,10 +481,13 @@ function build(id, btn) {
   if (state.phase !== 'play') return;
   if (!has(p.needs)) return shake(btn);
   spend(p.needs);
+  heroAt = 'raft';
   state.raft[id] = true;
   log(`${p.icon} Built the ${p.name.toLowerCase()}.`);
   if (RAFT.every((x) => state.raft[x.id])) {
     state.phase = 'won';
+    celebrating = true;
+    setTimeout(() => { celebrating = false; render(); }, 3400);
     const best = +localStorage.getItem(BEST_KEY) || Infinity;
     state.newBest = state.day < best;
     if (state.newBest) localStorage.setItem(BEST_KEY, state.day);
@@ -308,6 +514,8 @@ function restart() {
   state = newState();
   state.phase = 'play';
   lastReady = lastOpen = null;
+  heroAt = 'camp';
+  celebrating = false;
   commit();
 }
 
@@ -328,11 +536,11 @@ function stopBar() {
   $('#actionLabel').textContent = '';
 }
 
-function floatText(el, text) {
+function floatText(el, text, cls = '') {
   if (!el) return;
   const r = el.getBoundingClientRect();
   const f = document.createElement('div');
-  f.className = 'float';
+  f.className = `float ${cls}`;
   f.textContent = text;
   f.style.left = `${r.left + r.width / 2}px`;
   f.style.top = `${r.top - 4}px`;
@@ -340,11 +548,123 @@ function floatText(el, text) {
   document.body.append(f);
 }
 
+function replay(el, cls) {
+  if (!el) return;
+  el.classList.remove(cls);
+  void el.getBoundingClientRect(); // restart the animation (works for SVG too)
+  el.classList.add(cls);
+}
+
 function shake(el) {
-  const card = el.closest('.card') || el;
-  card.classList.remove('shake');
-  void card.offsetWidth;
-  card.classList.add('shake');
+  replay(el.closest('.card') || el, 'shake');
+}
+
+// ---- Scene ----
+// Where the castaway stands (feet) for each activity, in scene coordinates.
+const SPOTS = {
+  camp: [186, 232], raft: [676, 236],
+  driftwood: [236, 232], stone: [322, 234], shell: [404, 236],
+  fiber: [206, 214], coconut: [262, 200], log: [432, 194],
+  fish: [796, 214], flint: [632, 186], clay: [708, 192],
+};
+
+const HERO = `<g transform="scale(1.3)">
+  <ellipse rx="7" ry="2" fill="rgba(0,0,0,.25)"/>
+  <path d="M-2.5,0 L-2,-8 M2.5,0 L2,-8" stroke="#b07850" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M-4.5,-13 H4.5 L5,-7 L2,-8 L0,-6.5 L-2,-8 L-5,-7Z" fill="#3d5a80"/>
+  <rect x="-5" y="-21" width="10" height="9" rx="3" fill="#f2e8cf"/>
+  <path d="M-3.5,-19 L-7,-12" stroke="#b07850" stroke-width="2.2" stroke-linecap="round"/>
+  <path class="arm" d="M3.5,-19 L8,-13" stroke="#b07850" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cy="-25" r="4.3" fill="#c68a5a"/>
+  <path d="M-4.6,-25.5 Q-4,-30.5 0,-30.5 Q4.5,-30.5 4.6,-25.5 Q2,-27.5 -4.6,-25.5Z" fill="#4a2e1d"/>
+</g>`;
+
+const TREES = [[350, 170, 1], [376, 160, 1.15], [402, 172, 1], [428, 156, 1.3], [455, 168, 1.1], [480, 152, 1.25], [508, 165, 1.15],
+  [534, 156, 1.2], [560, 168, 1], [580, 176, 0.85], [415, 182, 0.85], [490, 180, 0.9], [545, 182, 0.8]];
+const PALMS = [[176, 196, -12, 0.85], [300, 194, -8, 0.9], [242, 190, 12, 1.05]];
+
+function tree([x, y, s], i) {
+  return `<g><rect x="${x - 2 * s}" y="${y - 9 * s}" width="${4 * s}" height="${9 * s}" fill="#5c3d24"/>
+    <path d="M${x},${y - 48 * s} L${x + 13 * s},${y - 26 * s} L${x - 13 * s},${y - 26 * s}Z M${x},${y - 38 * s} L${x + 17 * s},${y - 8 * s} L${x - 17 * s},${y - 8 * s}Z" fill="${i % 2 ? '#2b5e37' : '#357a43'}"/></g>`;
+}
+
+function palm([x, y, lean, s]) {
+  const tx = x + lean, ty = y - 62 * s;
+  const leaves = [[-36, 10], [-26, -8], [-4, -16], [20, -10], [34, 8], [10, 14]].map(([dx, dy], i) => {
+    dx *= s; dy *= s;
+    const mx = tx + dx / 2, my = ty + dy / 2;
+    return `<path d="M${tx},${ty} Q${mx},${my - 12 * s} ${tx + dx},${ty + dy} Q${mx},${my - 1} ${tx},${ty}Z" fill="${i % 2 ? '#2f7a43' : '#3f9a52'}"/>`;
+  }).join('');
+  return `<g class="sway"><path d="M${x},${y} Q${x + lean * 0.1},${y - 38 * s} ${tx},${ty}" stroke="#8b6a45" stroke-width="${6 * s}" fill="none" stroke-linecap="round"/>${leaves}
+    <circle cx="${tx - 3}" cy="${ty + 4}" r="${3.4 * s}" fill="#5c3d24"/><circle cx="${tx + 3}" cy="${ty + 5}" r="${3.4 * s}" fill="#6b4a2b"/></g>`;
+}
+
+function buildScene() {
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  $('#stars').innerHTML = Array.from({ length: 45 }, () =>
+    `<circle cx="${Math.round(rnd() * 1000)}" cy="${Math.round(rnd() * 95)}" r="${(0.6 + rnd() * 1.1).toFixed(1)}"/>`).join('');
+  $('#rain').innerHTML = Array.from({ length: 22 }, (_, i) => {
+    const x = Math.round(720 + i * 13 + rnd() * 6);
+    return `<line x1="${x}" y1="66" x2="${x - 10}" y2="104"/>`;
+  }).join('');
+  const wave = (y) => `M-100,${y} q25,-3 50,0 ${'t50,0 '.repeat(43)}`;
+  $('#wave1').setAttribute('d', wave(114));
+  $('#wave2').setAttribute('d', wave(132));
+  $('#wave3').setAttribute('d', wave(268));
+  $('#trees').innerHTML = [...TREES].sort((a, b) => a[1] - b[1]).map(tree).join('');
+  $('#palms').innerHTML = PALMS.map(palm).join('');
+  $('#heroBody').innerHTML = $('#rider').innerHTML = HERO;
+}
+
+let heroSpot = null, walkTimer = 0;
+
+function moveHero(spot) {
+  if (spot === heroSpot) return;
+  const hero = $('#hero'), [x, y] = SPOTS[spot];
+  let dur = 0;
+  if (heroSpot) {
+    const [ox, oy] = SPOTS[heroSpot];
+    dur = Math.min(0.8, Math.hypot(x - ox, y - oy) / 450);
+    if (x !== ox) $('#heroFlip').setAttribute('transform', x < ox ? 'scale(-1,1)' : 'scale(1,1)');
+    hero.classList.add('walking');
+    clearTimeout(walkTimer);
+    walkTimer = setTimeout(() => hero.classList.remove('walking'), dur * 1000);
+  }
+  hero.style.transition = `transform ${dur}s ease-in-out, opacity .4s`;
+  hero.style.transform = `translate(${x}px, ${y}px)`;
+  heroSpot = spot;
+}
+
+function renderScene() {
+  const sc = $('#scene'), ph = state.phase;
+  const dark = ph === 'night' || ph === 'lost';
+  // t: how far through the day you are, driven by energy spent
+  const t = ph === 'play' ? 1 - state.energy / state.energyMax : dark ? 1 : 0;
+  const dusk = Math.max(0, (t - 0.45) / 0.55);
+  $('#dusk').style.opacity = dusk;
+  $('#night').style.opacity = dark ? 1 : 0;
+  $('#tint').style.opacity = dark ? 0.5 : dusk * 0.2;
+  $('#sun').style.transform = `translate(${110 + 760 * t}px, ${104 - 80 * Math.sin(Math.PI * t)}px)`;
+  const p = (state.day - 1) / (DAYS - 1);
+  $('#stormClouds').style.transform = `translateX(${230 * (1 - p)}px)`;
+  $('#stormClouds').style.opacity = ph === 'won' ? 0 : 0.5 + 0.5 * p;
+  sc.classList.toggle('dark', dark);
+  sc.classList.toggle('rainy', p >= 0.5 && ph !== 'won');
+  sc.classList.toggle('near', state.day >= DAYS && ph !== 'won');
+  for (const zid of Object.keys(ZONES)) {
+    const open = !!zoneOpen(zid);
+    $(`#fog-${zid}`)?.classList.toggle('gone', open);
+    $(`#zone-${zid}`).classList.toggle('locked', !open);
+  }
+  for (const id of ['campfire', 'basket', 'axe', 'pickaxe']) $(`#prop-${id}`).classList.toggle('on', !!state.tools[id]);
+  for (const part of RAFT) $(`#raft-${part.id}`).classList.toggle('built', !!state.raft[part.id]);
+  $('#raftBoat').classList.toggle('sail', ph === 'won');
+  document.querySelectorAll('.spot').forEach((s) => s.classList.toggle('active', s.dataset.gather === busy));
+  const hero = $('#hero');
+  hero.classList.toggle('working', !!busy);
+  hero.classList.toggle('aboard', ph === 'won');
+  moveHero(dark || ph === 'intro' ? 'camp' : heroAt);
 }
 
 // ---- Rendering ----
@@ -422,7 +742,7 @@ function renderOverlay() {
   const o = $('#overlay'), m = $('#modal');
   const s = state.stats;
   const best = localStorage.getItem(BEST_KEY);
-  o.hidden = state.phase === 'play';
+  o.hidden = state.phase === 'play' || celebrating;
   if (state.phase === 'intro') {
     m.innerHTML = `<h2>🏝️ Castaway</h2><p>You wash up on a small island. A storm will hit at the end of day ${DAYS}.</p>
       <p>Gather, craft tools to reach new parts of the island, and build a raft before it arrives. Every gather costs energy; dinner decides how rested you wake up.</p>
@@ -456,11 +776,14 @@ function render() {
   renderRaft(ready);
   renderInv();
   $('#log').innerHTML = state.log.map((l) => `<li>${l}</li>`).join('');
+  renderScene();
   renderOverlay();
   lastReady = ready;
 }
 
 document.addEventListener('click', (e) => {
+  const spot = e.target.closest('.spot');
+  if (spot) return gather(spot.dataset.gather, spot);
   const b = e.target.closest('button');
   if (!b) return;
   const d = b.dataset;
@@ -473,7 +796,9 @@ document.addEventListener('click', (e) => {
   else if (d.act === 'new' && confirm('Abandon this island and start over?')) restart();
 });
 
+buildScene();
 render();
+requestAnimationFrame(() => requestAnimationFrame(() => $('#scene').classList.add('ready')));
 </script>
 </body>
 </html>
