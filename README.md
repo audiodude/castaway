@@ -6,6 +6,10 @@ A small gather-and-craft game for the browser. You're stranded on an island, and
 
 Open `index.html` in a browser. It's a single file with no build step and no dependencies. Progress saves to `localStorage`.
 
+## Deploy
+
+Hosted on GitHub Pages from the root of `main` at https://castaway.audiodude.xyz/. Pushing to `main` deploys. DNS is a Cloudflare CNAME (DNS only, not proxied) pointing `castaway` to `audiodude.github.io`.
+
 ## How it plays
 
 - **Gather:** click a resource. Each gather costs 1 energy and takes a moment.
